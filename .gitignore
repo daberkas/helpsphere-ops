@@ -1,0 +1,11 @@
+.env
+.env.*
+*.json
+*.pem
+*.key
+*.crt
+*.pfx
+*.bak
+*.backup
+secrets/
+credentials/

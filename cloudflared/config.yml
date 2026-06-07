@@ -1,0 +1,9 @@
+tunnel: ID_DEL_TUNEL_CLOUDFLARE
+credentials-file: /home/daberkas/.cloudflared/credenciales-cloudflare.json
+
+ingress:
+  - hostname: daberkas.com
+    service: http://localhost:80
+  - hostname: '*.daberkas.com'
+    service: http://localhost:80
+  - service: http_status:404

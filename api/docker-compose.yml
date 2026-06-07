@@ -1,0 +1,48 @@
+services:
+  helpsphere-api:
+    build:
+      context: ./ARScaffoldingTFCAppDavid
+      dockerfile: Dockerfile
+    container_name: helpsphere-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: 8080
+      Firebase__ProjectId: helpsphere-dc717
+      Firebase__ApiKey: "${FIREBASE_API_KEY}"
+      ConnectionStrings__DefaultConnection: "Server=helpsphere-sqlserver,1433;Database=HelpSphereDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;"
+    depends_on:
+      - helpsphere-sqlserver
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.helpsphere-api.rule=Host(`api.daberkas.com`)"
+      - "traefik.http.routers.helpsphere-api.entrypoints=web"
+      - "traefik.http.services.helpsphere-api.loadbalancer.server.port=8080"
+    networks:
+      - proxy
+      - helpsphere-internal
+
+  helpsphere-sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: helpsphere-sqlserver
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD}"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - helpsphere-sqlserver-data:/var/opt/mssql
+    networks:
+      - helpsphere-internal
+
+volumes:
+  helpsphere-sqlserver-data:
+
+networks:
+  proxy:
+    external: true
+  helpsphere-internal:
+    driver: bridge
